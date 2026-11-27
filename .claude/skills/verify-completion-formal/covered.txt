@@ -1,0 +1,8 @@
+# git hash-object of each covered file (working tree) at the last confirmed sync. See SKILL.md.
+bbd6aeee063a2b2cd4748dab05a38ef5ca8e832f internal/openai/completion.go
+aa5c650e9688436fc7439b634ba984162d62b044 internal/openai/client.go
+536d7643058b958db7ec957d68bb52b13b8fc921 external/calculator.go
+3b9b007b1e96c121acaf14bd236ef24a067617b5 models/models.go
+771f14d02f313e45a96f49e1b2003caac7dcaabc pkg/utils/utils.go
+b8ce42fd3358fdae5473f84c189a1c43dd825367 schemas/basic_calculator.json
+1b93137377aa1cdcf605a52cf0354a9ac27814b9 cmd/main.go
