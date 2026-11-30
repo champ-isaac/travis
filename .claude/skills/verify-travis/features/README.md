@@ -4,11 +4,12 @@ This directory is the maintained source for verifying the user-facing behaviour 
 
 ## Baseline preconditions
 
-- A model server answers `GET $VERIFY_BASE_URL/v1/models` (default `http://127.0.0.1:8080`, the user's `mlx_lm.server`; fallback `scripts/serve-mlx.sh start` on `:8099`).
+- A model server answers `GET $VERIFY_BASE_URL/v1/models` (default `http://127.0.0.1:8080`, the user's `mlx_lm.server`; fallback `scripts/serve-mlx.sh start`: the key-checking proxy `cmd/mlx-keyproxy` on `:8099`, forwarding to `mlx_lm.server` on `:8098`).
 - The first model the server lists is a chat model, not an embedding model.
 - `scripts/doctor.sh` exits 0.
+- For the fallback on `:8099`, `.apiKey` exists in the repo root. The proxy answers 401 without `Authorization: Bearer <key>`. The scripts read the key from `.apiKey` and send it with `curl -H @-`, so it is never printed. The backend on `:8098` has no auth.
 - The repo's `.env` is never edited. The scripts override `BASE_URL`, `API_KEY` and `VERSION` in the process environment.
-- Never start, stop or restart the user's `mlx_lm.server` on `:8080`. It is only read from and sent two chat requests. Any server this run needs goes on another port (`:8099`).
+- Never start, stop or restart the user's `mlx_lm.server` on `:8080`. It is only read from and sent two chat requests. Any server this run needs goes on other ports (`:8099` proxy, `:8098` server).
 
 ## Driving conventions
 

@@ -18,14 +18,14 @@ Each step logs the reply, any tool call, and input, output and reasoning token c
 There is nothing to start for Travis itself. The run script builds it and runs it once. What must be running is a model server. Pick one:
 
 - **The user's `mlx_lm.server` on `http://127.0.0.1:8080` (default).** This is the app's target (`.env` and the client default both point at it). It is the user's instance: never start, stop or restart it. Travis only sends two stateless chat requests and changes no settings. If nothing listens on 8080, the doctor fails; ask the user to start it, or use the fallback.
-- **Isolated `mlx_lm.server` (fallback).** Needs `~/mlx/.venv` and `~/mlx/models/Inkling-2-Mini-4bit` from `install_mlx_inkling2.sh`. About 17 GB of memory. Start it on port 8099, never on 8080:
+- **Isolated, keyed `mlx_lm.server` (fallback).** Needs `~/mlx/.venv` and `~/mlx/models/Inkling-2-Mini-4bit` from `install_mlx_inkling2.sh`, Go on the PATH, and a key in `.apiKey` in the repo root (git-ignored; create it with `(umask 077; openssl rand -hex 32 > .apiKey)`). About 17 GB of memory. `mlx_lm.server` has no auth flag, so `serve-mlx.sh start` runs two processes on loopback. The `mlx_lm.server` backend listens on 8098 with no auth. The key-checking proxy `cmd/mlx-keyproxy` listens on 8099, reads the key from `.apiKey`, answers 401 to any request without `Authorization: Bearer <key>`, and forwards the rest to 8098. Use 8099 and 8098, never 8080. `start` prints only the last 4 characters of the key:
 
 ```
 .claude/skills/verify-travis/scripts/serve-mlx.sh start      # ready only after a real completion works
 export VERIFY_BASE_URL=http://127.0.0.1:8099
 ```
 
-Everything below reads `VERIFY_BASE_URL` (default `http://127.0.0.1:8080`). The scripts set `BASE_URL`, `API_KEY` and `VERSION=v1` in the app's process environment. `godotenv` never overrides variables already set, so the user's real `.env` is not modified and its `BASE_URL` is ignored for these runs, which lets you point at the fallback on :8099. If `.env` does not exist, `run.sh` creates an empty one and removes it when it exits.
+Everything below reads `VERIFY_BASE_URL` (default `http://127.0.0.1:8080`). The scripts set `BASE_URL`, `API_KEY` (the key from `.apiKey` unless `API_KEY` or `VERIFY_API_KEY` is already set) and `VERSION=v1` in the app's process environment. When the base URL is the proxy port, `run.sh` and `doctor.sh` send the key as a Bearer header through `curl -H @-` (stdin), so it never appears in argv or output. `godotenv` never overrides variables already set, so the user's real `.env` is not modified and its `BASE_URL` is ignored for these runs, which lets you point at the fallback on :8099. If `.env` does not exist, `run.sh` creates an empty one and removes it when it exits.
 
 ## Doctor
 
@@ -76,7 +76,7 @@ Proof standard: the flows run the real program against a real model server, so n
 Remove only what this run started. Evidence stays.
 
 ```
-.claude/skills/verify-travis/scripts/serve-mlx.sh stop      # kills only the pid it recorded, only if it is still our mlx_lm on that port
+.claude/skills/verify-travis/scripts/serve-mlx.sh stop      # stops the proxy and mlx_lm.server, only the pids it recorded, only if they are still ours on :8099 and :8098
 ```
 
 Do nothing to the user's server on :8080. Never kill a process by name. `run.sh` already removes the scaffold `.env` it may have created.
@@ -87,7 +87,7 @@ Do nothing to the user's server on :8080. Never kill a process by name. `run.sh`
 |---|---|
 | `scripts/doctor.sh` | read-only health check, see Doctor |
 | `scripts/run.sh` | build, run, check, save evidence, see Drive |
-| `scripts/serve-mlx.sh start\|stop\|status` | isolated `mlx_lm.server` on `VERIFY_MLX_PORT` (default 8099), model `VERIFY_MLX_MODEL`, state in `VERIFY_STATE_DIR` |
+| `scripts/serve-mlx.sh start\|stop\|status` | isolated `mlx_lm.server` behind `cmd/mlx-keyproxy`: proxy on `VERIFY_MLX_PORT` (default 8099), server on `VERIFY_MLX_BACKEND_PORT` (default 8098), key file `VERIFY_KEY_FILE` (default `.apiKey`), model `VERIFY_MLX_MODEL`, state in `VERIFY_STATE_DIR` |
 
 ## Not verified here
 
