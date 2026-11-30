@@ -1,6 +1,6 @@
 # Local LLM architecture
 
-This is the refactored design for the local-LLM part of Travis. It comes from a review of the first sketch (chat UI, Go gateway with auth, sessions and rate limiting, MLX-VLM server) against the code on `develop` and the project README. An adversarial review then ran the design against a live `mlx_lm.server` with Inkling 2 Mini and the real Go code. This version fixes the five findings it verified (rows 9 to 13). Build step 0 is done (#4). Steps 1 to 11 are not started.
+This is the refactored design for the local-LLM part of Travis. It comes from a review of the first sketch (chat UI, Go gateway with auth, sessions and rate limiting, MLX-VLM server) against the code on `develop` and the project README. An adversarial review then ran the design against a live `mlx_lm.server` with Inkling 2 Mini and the real Go code. This version fixes the five findings it verified (rows 9 to 13). Build steps 0, 1 and 2 are done (#4, #13 and #11). Steps 3 to 11 are not started.
 
 The README says the POC tests whether a local AI works together with cloud AI, using the cloud AI to verify the local AI's results. The design is built around that.
 
